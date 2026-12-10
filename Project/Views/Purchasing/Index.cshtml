@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Index";
     Layout = "~/Views/Shared/_CustomLayout.cshtml";
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
 }
 
 
@@ -37,7 +38,7 @@
                     <h4 class="col-7"><a asp-action="add" class="btn btn-info btn-lg">Add Purchesing</a></h4>
                       <div class="col-5">
                         <div class="input-group " style="padding-top: 10px">
-                        <input type="search" data-table="order-table" placeholder="Item to filter.." class=" table-filter form-control rounded" placeholder="Search" aria-label="Search" aria-describedby="search-addon" />
+                        <input type="search" data-table="order-table" placeholder="@(isArabic ? "عنصر للتصفية.." : "Item to filter..")" class="table-filter form-control rounded" aria-label="@(isArabic ? "بحث" : "Search")" aria-describedby="search-addon" />
                         <button type="button" class="btn btn-outline-info">search</button>
                     </div>
                 </div>
@@ -49,9 +50,9 @@
                 <table class="order-table    table table-hover cd-table order-table table-striped">
                 <thead>
                     <tr>
-                        <th>company</th>
-						<th>category </th>
-						<th>sub category</th>
+						<th>@(isArabic ? "الشركة" : "company")</th>
+						<th>@(isArabic ? "الفئة" : "category")</th>
+						<th>@(isArabic ? "الفئة الفرعية" : "sub category")</th>
 						<th>Model Name</th>
 						<th>Bill Number </th>
 						<th>date sell</th>

@@ -1,0 +1,55 @@
+/* Keep horizontal wizard connectors inside the stepper in RTL layouts. */
+html[dir="rtl"] .wizard_horizontal ul.wizard_steps li:first-child a::before {
+    right: 50%;
+    left: auto;
+    width: 50%;
+}
+
+html[dir="rtl"] .wizard_horizontal ul.wizard_steps li:last-child a::before {
+    right: auto;
+    left: 50%;
+    width: 50%;
+}
+
+/* Keep the sidebar background continuous while the page scrolls. */
+body.nav-md .container.body .col-md-3.left_col,
+body.nav-sm .container.body .col-md-3.left_col {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    min-height: 100vh;
+    background-color: #2a3f54;
+    overscroll-behavior: contain;
+}
+
+@supports (height: 100dvh) {
+    body.nav-md .container.body .col-md-3.left_col,
+    body.nav-sm .container.body .col-md-3.left_col {
+        height: 100dvh;
+        min-height: 100dvh;
+    }
+}
+
+body.nav-md .container.body .left_col .scroll-view,
+body.nav-sm .container.body .left_col .scroll-view {
+    background-color: #2a3f54;
+    scrollbar-color: #73879c #2a3f54;
+}
+
+body.nav-md .container.body .left_col .scroll-view::-webkit-scrollbar,
+body.nav-sm .container.body .left_col .scroll-view::-webkit-scrollbar {
+    width: 8px;
+}
+
+body.nav-md .container.body .left_col .scroll-view::-webkit-scrollbar-track,
+body.nav-sm .container.body .left_col .scroll-view::-webkit-scrollbar-track {
+    background-color: #2a3f54;
+}
+
+body.nav-md .container.body .left_col .scroll-view::-webkit-scrollbar-thumb,
+body.nav-sm .container.body .left_col .scroll-view::-webkit-scrollbar-thumb {
+    background-color: #73879c;
+    border: 2px solid #2a3f54;
+    border-radius: 8px;
+}

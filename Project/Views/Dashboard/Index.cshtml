@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "~/Views/Shared/_CustomLayout.cshtml";
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="page-title">
@@ -52,7 +53,7 @@
     <div class="col-md-3 col-sm-6 col-xs-12">
         <div class="x_panel"><div class="x_content">
             <h4>Stock Value at Known Cost</h4><h2>@Model.StockValueAtKnownCost.ToString("N2") LE</h2>
-            <small>@Model.StockLinesWithoutCost stock entries have no recorded cost</small>
+            <small>@Model.StockLinesWithoutCost @(isArabic ? "مدخلات مخزون ليس لها تكلفة مسجلة" : "stock entries have no recorded cost")</small>
         </div></div>
     </div>
 </div>
@@ -60,7 +61,14 @@
 @if (Model.SoldLinesWithoutCost > 0)
 {
     <div class="alert alert-warning">
-        Profit is an estimate: @Model.SoldLinesWithoutCost sold invoice lines have no complete recorded cost for their product and unit, so their cost is not included.
+        @if (isArabic)
+        {
+            <text>الربح تقديري: يوجد @Model.SoldLinesWithoutCost من بنود الفواتير المباعة دون تكلفة مسجلة كاملة للمنتج والوحدة، لذلك لم تُحتسب تكلفتها.</text>
+        }
+        else
+        {
+            <text>Profit is an estimate: @Model.SoldLinesWithoutCost sold invoice lines have no complete recorded cost for their product and unit, so their cost is not included.</text>
+        }
     </div>
 }
 
@@ -168,12 +176,24 @@
             <div class="x_title"><h2>Accounting Notes</h2><div class="clearfix"></div></div>
             <div class="x_content">
                 <ul>
-                    <li>Customer payments are recorded as cash received.</li>
-                    <li>Purchase value is the cost recorded on purchase entries; supplier payments are not tracked separately in this system.</li>
-                    <li>All financial totals above are cumulative (all time), not limited to a month or date range.</li>
-                    <li>Gross profit is confirmed sales minus estimated cost of sold stock. Net profit then subtracts recorded expenses and salary records.</li>
-                    <li>For products with multiple stock entries in the same unit, sold-stock cost uses a quantity-weighted average of recorded costs.</li>
-                    <li>Stock and movement quantities are grouped by unit; different units are not added together.</li>
+                    @if (isArabic)
+                    {
+                        <li>تُسجل مدفوعات العملاء باعتبارها مبالغ نقدية محصلة.</li>
+                        <li>قيمة المشتريات هي التكلفة المسجلة في قيود الشراء؛ ولا يتتبع النظام مدفوعات الموردين بشكل منفصل.</li>
+                        <li>كل الإجماليات المالية أعلاه تراكمية منذ بداية الاستخدام، وليست مقيدة بشهر أو فترة زمنية.</li>
+                        <li>إجمالي الربح هو المبيعات المؤكدة مطروحًا منها التكلفة التقديرية للمخزون المباع، ثم يُخصم من صافي الربح المصروفات والرواتب المسجلة.</li>
+                        <li>إذا كان للمنتج أكثر من مدخل مخزون بالوحدة نفسها، تُحسب تكلفة المخزون المباع بمتوسط مرجح للكميات والتكاليف المسجلة.</li>
+                        <li>تُجمع كميات المخزون وحركته حسب الوحدة؛ ولا تُضاف الوحدات المختلفة بعضها إلى بعض.</li>
+                    }
+                    else
+                    {
+                        <li>Customer payments are recorded as cash received.</li>
+                        <li>Purchase value is the cost recorded on purchase entries; supplier payments are not tracked separately in this system.</li>
+                        <li>All financial totals above are cumulative (all time), not limited to a month or date range.</li>
+                        <li>Gross profit is confirmed sales minus estimated cost of sold stock. Net profit then subtracts recorded expenses and salary records.</li>
+                        <li>For products with multiple stock entries in the same unit, sold-stock cost uses a quantity-weighted average of recorded costs.</li>
+                        <li>Stock and movement quantities are grouped by unit; different units are not added together.</li>
+                    }
                 </ul>
             </div>
         </div>

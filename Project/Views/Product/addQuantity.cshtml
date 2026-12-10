@@ -96,6 +96,8 @@
 									<tr>
 										<th>Quantity </th>
 										<th>unit </th>
+												<th>Price</th>
+												<th>Stock total</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -106,6 +108,8 @@
 											{
 												<td>@item.ValueQuantity</td>
 												<td>@item.UnitQuantity</td>
+												<td>@(item.UnitCost.HasValue ? $"{item.UnitCost.Value:0.##} LE" : "---")</td>
+												<td>@(item.UnitCost.HasValue ? $"{item.ValueQuantity * item.UnitCost.Value:0.##} LE" : "---")</td>
 											}
 											else
 											{
@@ -162,9 +166,10 @@
 						</div>
 
 						<div class="item form-group">
-							<label asp-for="UnitCost" class="col-form-label col-md-3 col-sm-3 label-align">Unit Cost <small>(optional)</small></label>
+										<label asp-for="UnitCost" class="col-form-label col-md-3 col-sm-3 label-align">Price <small>(optional)</small></label>
 							<div class="col-md-6 col-sm-6">
 								<input asp-for="UnitCost" type="number" min="0" step="0.01" class="form-control" />
+											<small class="text-muted">Price for one selected unit (for example, one meter).</small>
 								<span class="text-danger" asp-validation-for="UnitCost"></span>
 							</div>
 						</div>

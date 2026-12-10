@@ -82,7 +82,7 @@
 									<tr>
 										<th>produuct Model Name </th>
 										<th>Quantity </th>
-										<th>unit price </th>
+										<th> price </th>
 										<th>product is sold </th>
 										<th>Sell Date </th>
 										<th>Book Date </th>
@@ -175,11 +175,12 @@
 							</div>
 						</div>
 						<div class="item form-group">
-							<label asp-for="unit_Price" class="col-form-label col-md-3 col-sm-3 label-align" for="unit_Price"> Unit Price
+							<label asp-for="unit_Price" class="col-form-label col-md-3 col-sm-3 label-align" for="unit_Price"> Price
 								<span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 ">
 								<input asp-for="unit_Price" placeholder="00" required="required"  class="form-control">							
+								<small class="text-muted">Price for one selected unit; total = price × quantity.</small>
 								<span style="color:red" asp-validation-for="unit_Price"></span>
 							</div>
 						</div>

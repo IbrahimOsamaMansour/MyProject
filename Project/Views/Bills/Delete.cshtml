@@ -242,7 +242,12 @@
 
     <form asp-action="Delete">
         <input type="hidden" asp-for="ID" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
+        <button type="submit"
+                class="btn btn-danger"
+                title="@(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "حذف الفاتورة" : "Delete bill")"
+                aria-label="@(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "حذف الفاتورة" : "Delete bill")">
+            <i class="fa fa-trash" aria-hidden="true"></i>
+        </button>
         <a class="btn btn-secondary" asp-action="Index">Back to List</a>
     </form>
 </div>

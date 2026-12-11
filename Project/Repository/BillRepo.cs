@@ -57,6 +57,7 @@ namespace Project.Repository
             OldBill.Date=newbill.Date;  
             OldBill.Exp_Date=newbill.Exp_Date;
             OldBill.Client_phone=newbill.Client_phone;  
+            OldBill.Client_Email = newbill.Client_Email;
             OldBill.Total_Price=newbill.Total_Price;    
             OldBill.Note=newbill.Note;  
            

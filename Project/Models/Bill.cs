@@ -25,6 +25,9 @@ namespace Project.Models
         public DateTime? Exp_Date { get; set; }
         [RegularExpression(@"^(\+201|01|00201)[0-2,5]{1}[0-9]{8}", ErrorMessage = "invalid Phone")]
         public string? Client_phone { get; set; }
+        [EmailAddress]
+        [StringLength(256)]
+        public string? Client_Email { get; set; }
         public double? Total_Price { get; set; }
         public string? Note { get; set; }
 

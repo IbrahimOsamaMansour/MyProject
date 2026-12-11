@@ -82,6 +82,20 @@
         <button class="print-button" type="button" onclick="window.print()">
             @(isArabic ? "طباعة / حفظ PDF" : "Print / Save as PDF")
         </button>
+        @if (!string.IsNullOrWhiteSpace(Model.Client_Email))
+        {
+            <form id="sendInvoiceForm" method="post" action="@Url.Action("SendInvoiceEmail", "Bills", new { id = Model.ID })">
+                @Html.AntiForgeryToken()
+                <button id="sendInvoiceButton" class="print-button" type="submit" disabled>
+                    @(isArabic ? "إرسال الفاتورة بالبريد" : "Send invoice by email")
+                </button>
+            </form>
+        }
+        else
+        {
+            <p>@(isArabic ? "أضف بريد العميل من تعديل الفاتورة لتتمكن من إرسالها." : "Add the customer email in invoice details to send it.")</p>
+        }
+        <p id="pdfStatus" role="status" aria-live="polite"></p>
     </div>
     <form id="autoPdfForm" method="post" action="@Url.Action("GeneratePdf", "Bills", new { id = Model.ID })" hidden>
         @Html.AntiForgeryToken()
@@ -121,6 +135,10 @@
             <div>
                 <h2>@(isArabic ? "بيانات العميل" : "Bill To")</h2>
                 <p><strong>@Model.Client_Name</strong></p>
+                @if (!string.IsNullOrWhiteSpace(Model.Client_Email))
+                {
+                    <p>@(isArabic ? "البريد الإلكتروني" : "Email"): @Model.Client_Email</p>
+                }
                 @if (!string.IsNullOrWhiteSpace(Model.Client_phone))
                 {
                     <p>@(isArabic ? "الهاتف" : "Phone"): @Model.Client_phone</p>
@@ -242,15 +260,45 @@
             const data = new FormData();
             data.append('html', '<!DOCTYPE html>\n' + snapshot.outerHTML);
             data.append('__RequestVerificationToken', token);
-            status.hidden = false;
+            const pdfStatus = document.getElementById('pdfStatus');
             fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' })
                 .then(async response => {
                     if (!response.ok) throw new Error('PDF generation failed.');
+                    if (pdfStatus) pdfStatus.textContent = '@(isArabic ? "تم تجهيز الفاتورة." : "Invoice is ready.")';
+                    const sendButton = document.getElementById('sendInvoiceButton');
+                    if (sendButton) sendButton.disabled = false;
                 })
                 .catch(error => {
                     console.error('Automatic invoice PDF generation failed:', error);
+                    if (pdfStatus) pdfStatus.textContent = '@(isArabic ? "تعذر تجهيز ملف PDF." : "Could not prepare the PDF.")';
                 });
         })();
+
+        const sendForm = document.getElementById('sendInvoiceForm');
+        if (sendForm) {
+            sendForm.addEventListener('submit', async event => {
+                event.preventDefault();
+                const button = document.getElementById('sendInvoiceButton');
+                const pdfStatus = document.getElementById('pdfStatus');
+                button.disabled = true;
+                pdfStatus.textContent = '@(isArabic ? "جارٍ إرسال الفاتورة..." : "Sending invoice...")';
+                const snapshot = document.documentElement.cloneNode(true);
+                snapshot.querySelectorAll('script').forEach(script => script.remove());
+                snapshot.querySelector('#autoPdfForm')?.remove();
+                snapshot.querySelector('#sendInvoiceForm')?.remove();
+                const data = new FormData(sendForm);
+                data.append('html', '<!DOCTYPE html>\n' + snapshot.outerHTML);
+                try {
+                    const response = await fetch(sendForm.action, { method: 'POST', body: data, credentials: 'same-origin' });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Email could not be sent.');
+                    pdfStatus.textContent = '@(isArabic ? "تم إرسال الفاتورة إلى" : "Invoice sent to") @Model.Client_Email';
+                } catch (error) {
+                    pdfStatus.textContent = error.message || '@(isArabic ? "تعذر إرسال الفاتورة." : "Could not send the invoice.")';
+                    button.disabled = false;
+                }
+            });
+        }
     </script>
 </body>
 </html>

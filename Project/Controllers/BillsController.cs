@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Text;
+using System.Net;
+using System.Net.Mail;
 using Project.Models;
 using Project.Repository;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -81,6 +83,54 @@ namespace Project.Controllers
             bill.PayedQuantities = payedquantityRepo.GetByBillId(id);
             ViewBag.InvoiceProfileSettings = _db.InvoiceProfileSettings.Find(1) ?? new InvoiceProfileSettings();
             return View(bill);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(10 * 1024 * 1024)]
+        public async Task<IActionResult> SendInvoiceEmail(int id, [FromForm] string html)
+        {
+            var bill = billRepo.GetById(id);
+            if (bill == null)
+                return NotFound(new { message = "Invoice not found." });
+            if (string.IsNullOrWhiteSpace(bill.Client_Email) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(bill.Client_Email))
+                return BadRequest(new { message = "Add a valid customer email to this invoice first." });
+
+            var senderAddress = _configuration["Gmail:Address"];
+            var appPassword = _configuration["Gmail:AppPassword"];
+            if (string.IsNullOrWhiteSpace(senderAddress) || string.IsNullOrWhiteSpace(appPassword))
+                return StatusCode(503, new { message = "Gmail is not configured yet. Add Gmail:Address and Gmail:AppPassword to .NET user secrets." });
+
+            try
+            {
+                var pdfBytes = await RenderInvoicePdfAsync(html);
+                using var attachmentStream = new MemoryStream(pdfBytes);
+                using var message = new MailMessage
+                {
+                    From = new MailAddress(senderAddress),
+                    Subject = $"Invoice {bill.Bill_Num}",
+                    Body = $"Hello {bill.Client_Name},\r\n\r\nPlease find invoice {bill.Bill_Num} attached.\r\n\r\nThank you.",
+                    IsBodyHtml = false
+                };
+                message.To.Add(bill.Client_Email);
+                message.Attachments.Add(new Attachment(attachmentStream, GetSafeInvoiceFileName(bill) + ".pdf", "application/pdf"));
+
+                using var smtp = new SmtpClient("smtp.gmail.com", 587)
+                {
+                    EnableSsl = true,
+                    UseDefaultCredentials = false,
+                    Credentials = new NetworkCredential(senderAddress, appPassword),
+                    Timeout = 30000
+                };
+                await smtp.SendMailAsync(message);
+                _logger.LogInformation("Invoice {BillNumber} emailed to {Recipient}.", bill.Bill_Num, bill.Client_Email);
+                return Ok(new { message = "Invoice sent successfully." });
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Unable to email invoice {BillNumber}.", bill.Bill_Num);
+                return StatusCode(500, new { message = "Could not send the invoice. Check the Gmail settings and try again." });
+            }
         }
 
         [HttpPost]
@@ -179,6 +229,66 @@ namespace Project.Controllers
             }
         }
 
+        private async Task<byte[]> RenderInvoicePdfAsync(string html)
+        {
+            if (string.IsNullOrWhiteSpace(html) || html.Length > 10 * 1024 * 1024)
+                throw new InvalidOperationException("Invoice content is empty or too large.");
+            html = System.Text.RegularExpressions.Regex.Replace(html, "<script\\b[^>]*>[\\s\\S]*?</script\\s*>", string.Empty, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            var workDirectory = Path.Combine(Path.GetTempPath(), "CeramicaInvoice", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(workDirectory);
+            var htmlPath = Path.Combine(workDirectory, "invoice.html");
+            var pdfPath = Path.Combine(workDirectory, "invoice.pdf");
+            try
+            {
+                await System.IO.File.WriteAllTextAsync(htmlPath, html, new UTF8Encoding(false));
+                var edgePath = FindEdgeExecutable();
+                if (edgePath == null)
+                    throw new InvalidOperationException("Microsoft Edge is required on the server to generate invoice PDFs.");
+
+                var startInfo = new ProcessStartInfo(edgePath)
+                {
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                    RedirectStandardError = true,
+                    RedirectStandardOutput = true,
+                    WorkingDirectory = workDirectory
+                };
+                startInfo.ArgumentList.Add("--headless");
+                startInfo.ArgumentList.Add("--disable-gpu");
+                startInfo.ArgumentList.Add("--no-first-run");
+                startInfo.ArgumentList.Add("--no-pdf-header-footer");
+                startInfo.ArgumentList.Add("--disable-extensions");
+                startInfo.ArgumentList.Add("--user-data-dir=" + Path.Combine(workDirectory, "profile"));
+                startInfo.ArgumentList.Add("--print-to-pdf=" + pdfPath);
+                startInfo.ArgumentList.Add(new Uri(htmlPath).AbsoluteUri);
+
+                using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start the PDF renderer.");
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                try
+                {
+                    await process.WaitForExitAsync(timeout.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    process.Kill(true);
+                    throw new TimeoutException("Invoice PDF generation timed out.");
+                }
+
+                if (process.ExitCode != 0 || !System.IO.File.Exists(pdfPath))
+                {
+                    var error = await process.StandardError.ReadToEndAsync();
+                    throw new InvalidOperationException("Invoice PDF generation failed: " + error);
+                }
+                return await System.IO.File.ReadAllBytesAsync(pdfPath);
+            }
+            finally
+            {
+                if (Directory.Exists(workDirectory))
+                    Directory.Delete(workDirectory, true);
+            }
+        }
+
         private static string GetSafeInvoiceFileName(Bill bill)
         {
             var invalidCharacters = Path.GetInvalidFileNameChars()
@@ -229,6 +339,7 @@ namespace Project.Controllers
                      // Date = DateTime.Now.Date,
                       Exp_Date = bill.Date.AddMonths(3),
                     Client_phone = bill.Client_phone,
+                    Client_Email = bill.Client_Email,
                     Total_Price = 0,
                     Note = bill.Note,
                     Employee_ID= null
@@ -256,7 +367,7 @@ namespace Project.Controllers
        
         [HttpPost]
         //[ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, [Bind("ID,Bill_Num,Client_Name,Bill_State,sell_State,Date,Exp_Date,Client_phone,Total_Price,Note")] Bill bill)
+        public IActionResult Edit(int id, [Bind("ID,Bill_Num,Client_Name,Bill_State,sell_State,Date,Exp_Date,Client_phone,Client_Email,Total_Price,Note")] Bill bill)
         {
           
 

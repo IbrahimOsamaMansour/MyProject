@@ -13,7 +13,7 @@
         "Employee": "الموظف", "Workers": "العاملون", "Attendance": "الحضور", "Salary": "الراتب",
         "Welcome,": "مرحبًا،", "Welcome": "مرحبًا", "Log Out": "تسجيل الخروج", "logout": "تسجيل الخروج",
         "Login": "تسجيل الدخول", "Log IN": "تسجيل الدخول", "LOGIN": "تسجيل الدخول", "Register here": "سجّل هنا",
-        "CREATE ACCOUNT": "إنشاء حساب", "Create New": "إنشاء جديد", "Create": "إنشاء", "Edit": "تعديل",
+        "CREATE ACCOUNT": "إنشاء حساب", "Create New": "إضافة جديد", "Create": "إضافة", "Edit": "تعديل",
         "Delete": "حذف", "Details": "التفاصيل", "Detail": "التفاصيل", "Submit": "حفظ", "Reset": "إعادة تعيين",
         "Back to List": "العودة إلى القائمة", "Back to Detail": "العودة إلى التفاصيل", "Back to detailes": "العودة إلى التفاصيل",
         "Back to Attendance": "العودة إلى الحضور", "Back to Categories": "العودة إلى الفئات", "Back to Category": "العودة إلى الفئة",
@@ -29,10 +29,11 @@
         "Filter Category:": "تصفية الفئات:", "Filter Item Expenses:": "تصفية بنود المصروفات:",
         "Date": "التاريخ", "Date: @Model.Date.ToShortDateString()": "التاريخ: @Model.Date.ToShortDateString()",
         "Name": "الاسم", "Name Model": "اسم الموديل", "Model Name": "اسم الموديل", "Description": "الوصف", "Note": "ملاحظة",
-        "Number": "العدد", "Quantity": "الكمية", "Qty": "الكمية", "Unit": "الوحدة", "Unit Cost": "تكلفة الوحدة",
-        "Unit Price": "سعر الوحدة", "unit price": "سعر الوحدة", "Total": "الإجمالي", "Total Price": "السعر الإجمالي",
+        "Number": "العدد", "Id": "رقم", "ID": "رقم", "Quantity": "الكمية", "Qty": "الكمية", "Unit": "الوحدة", "Unit Cost": "تكلفة الوحدة",
+        "Unit Price": "سعر الوحدة", "unit price": "سعر الوحدة", "NetSalary": "صافي الراتب", "OverTime": "الوقت الإضافي", "workerID": "العامل", "WorkerID": "العامل",
+        "AbsentDays": "أيام الغياب", "Year": "السنة", "Month": "الشهر", "TotalSalary": "إجمالي الراتب", "Total": "الإجمالي", "Total Price": "السعر الإجمالي",
         "Total Price:": "السعر الإجمالي:", "Value": "القيمة", "Amount": "المبلغ", "Amount Due @Model.Date.ToShortDateString()": "المبلغ المستحق @Model.Date.ToShortDateString()",
-        "Client name": "اسم العميل", "Client Name": "اسم العميل", "Client Number": "رقم العميل", "client phone": "هاتف العميل",
+        "Client name": "اسم العميل", "Client Name": "اسم العميل", "Client Number": "رقم العميل", "Client phone": "هاتف العميل", "client phone": "هاتف العميل",
         "Phone": "الهاتف", "Person Contact": "بيانات التواصل", "Email": "البريد الإلكتروني", "Bill Number": "رقم الفاتورة",
         "Bill Information": "بيانات الفاتورة", "Bill Info": "بيانات الفاتورة", "Bill": "الفاتورة", "Billing": "الفواتير",
         "Booking": "الحجز", "Under Payment": "غير مكتملة السداد", "Bill is Sold": "تم بيع الفاتورة", "Bill State": "حالة الفاتورة",
@@ -78,8 +79,8 @@
         "Remember Me": "تذكرني", "Your Name": "اسمك", "Password": "كلمة المرور", "Confirm Password": "تأكيد كلمة المرور",
         "Your Address": "عنوانك", "Login here": "سجّل الدخول هنا", "Registration": "إنشاء حساب", "Add new payed Quanity": "إضافة دفعة جديدة",
         "Add new payed Quanit": "إضافة دفعة جديدة", "Add new payed Quantity": "إضافة دفعة جديدة", "Bill sell": "بيع الفاتورة",
-        "Date of Payed": "تاريخ الدفع", "payment": "الدفع", "Unit Quantity": "وحدة القياس", "Value Quantity": "الكمية",
-        "Category Name": "اسم الفئة", "Category Name :": "اسم الفئة:", "Category:": "الفئة:", "Companys": "الشركات",
+        "Date of Payed": "تاريخ الدفع", "Pay Date": "تاريخ الدفع", "Expense Note": "ملاحظة المصروف", "Enter Your Expenses Note": "أدخل ملاحظة المصروف", "payment": "الدفع", "Unit Quantity": "وحدة القياس", "Value Quantity": "الكمية",
+        "Back": "رجوع", "Category Name": "اسم الفئة", "category Name": "اسم الفئة", "Category Name :": "اسم الفئة:", "Category:": "الفئة:", "Companys": "الشركات",
         "Categorys": "الفئات", "Item Expencess": "بنود المصروفات", "Item Expnses Name": "اسم بند المصروفات",
         "Attendance OF Worker": "حضور العامل", "Employee Attendance": "حضور الموظف", "Employee Salary": "راتب الموظف",
         "All Attende": "كل الحضور", "ADD Attend": "إضافة حضور", "Add Attendance": "إضافة حضور", "Edit Form": "تعديل النموذج",
@@ -445,14 +446,42 @@
             while ((node = walker.nextNode())) translateNode(node);
         }
 
-        for (const attribute of ["placeholder", "title", "aria-label", "value"]) {
-            const value = attribute === "value" && "value" in element ? element.value : element.getAttribute(attribute);
-            if (value && Object.prototype.hasOwnProperty.call(translations, value.trim())) {
-                const translatedValue = translations[value.trim()];
-                element.setAttribute(attribute, translatedValue);
-                if (attribute === "value" && "value" in element) element.value = translatedValue;
+        const elements = [element, ...element.querySelectorAll("*")];
+        for (const target of elements) {
+            if (target.matches("script, style, input[type='hidden']")) continue;
+            for (const attribute of ["placeholder", "title", "aria-label", "value"]) {
+                const value = attribute === "value" && "value" in target ? target.value : target.getAttribute(attribute);
+                if (value && Object.prototype.hasOwnProperty.call(translations, value.trim())) {
+                    const translatedValue = translations[value.trim()];
+                    target.setAttribute(attribute, translatedValue);
+                    if (attribute === "value" && "value" in target) target.value = translatedValue;
+                }
             }
         }
+    }
+
+    function setCreatePageDateDefaults() {
+        const path = window.location.pathname.replace(/\/+$/, "");
+        if (!/(^|\/)(create|createnewbyworkerid)(\/|$)/i.test(path)) return;
+
+        const now = new Date();
+        const pad = value => String(value).padStart(2, "0");
+        const datePart = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+        const datePickerPart = pad(now.getDate()) + "." + pad(now.getMonth() + 1) + "." + now.getFullYear();
+        document.querySelectorAll("form input:not([type='hidden'])").forEach(input => {
+            const hasUninitializedDate = /0001-01-01|01\/01\/0001|0001/.test(input.value || "");
+            if (input.value && !hasUninitializedDate) return;
+            const isDateField = input.type === "date" || input.type === "datetime-local" ||
+                /date/i.test(input.name || "") || /date/i.test(input.id || "");
+            if (!isDateField) return;
+
+            if (input.type === "date") input.value = datePart;
+            else if (input.type === "datetime-local") {
+                input.value = datePart + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes());
+            } else if (input.type === "text") {
+                input.value = datePickerPart;
+            }
+        });
     }
 
     function applyArabicTranslations() {
@@ -483,6 +512,13 @@
         });
     }
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyArabicTranslations);
-    else applyArabicTranslations();
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            applyArabicTranslations();
+            setCreatePageDateDefaults();
+        });
+    } else {
+        applyArabicTranslations();
+        setCreatePageDateDefaults();
+    }
 })();

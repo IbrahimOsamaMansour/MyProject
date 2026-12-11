@@ -100,6 +100,10 @@
                                 <address>
                                     <strong>@Model.Client_Name</strong>
                                     <br>Phone: @Model.Client_phone                                  
+                                    @if (!string.IsNullOrWhiteSpace(Model.Client_Email))
+                                    {
+                                        <br /><span>Email: @Model.Client_Email</span>
+                                    }
                                 </address>
                             </div>
                             <!-- /.col -->
